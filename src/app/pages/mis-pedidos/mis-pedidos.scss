@@ -45,6 +45,13 @@
     font-size: 0.9rem;
   }
 
+  &__estado {
+    margin-top: 0.55rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
   &__local {
     margin: 0.3rem 0 0;
     font-weight: 700;
@@ -121,5 +128,69 @@
       color: var(--color-acento);
       font-size: 1.15rem;
     }
+  }
+}
+
+/* Chip de estado del pedido (consulta del día). */
+.estado {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+
+  &--pendiente {
+    background: #eef1f4;
+    color: #5c6b76;
+    border-color: #dde3e8;
+  }
+
+  &--preparacion {
+    background: #fff3e0;
+    color: #a65a12;
+    border-color: #f6d9b0;
+  }
+
+  &--listo {
+    background: #e4f6ea;
+    color: #1c7a3e;
+    border-color: #bfe8cc;
+  }
+
+  &--finalizado {
+    background: #eaf0f6;
+    color: #3a5f85;
+    border-color: #cfdcea;
+  }
+
+  &--cargando {
+    background: transparent;
+    color: var(--color-texto-suave);
+    border-color: var(--color-borde);
+    font-weight: 600;
+  }
+
+  &__aviso {
+    font-size: 1rem;
+    line-height: 1;
+    animation: aviso-parpadeo 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes aviso-parpadeo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estado__aviso {
+    animation: none;
   }
 }

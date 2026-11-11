@@ -6,7 +6,7 @@ import { CartaLocal, LocalesEmpresa, PedidosApi } from './pedidos-api';
 import { Alergeno } from '../models/carta.models';
 import { Zona } from '../models/zona.models';
 import { ValidacionCargo, ValidacionCliente } from '../models/cliente.models';
-import { Pedido, PedidoConfirmado } from '../models/pedido.models';
+import { EstadoConsulta, Pedido, PedidoConfirmado } from '../models/pedido.models';
 
 const DATA = 'data';
 
@@ -104,5 +104,12 @@ export class MockPedidosApi extends PedidosApi {
       pedido,
     };
     return of(confirmado).pipe(delay(400));
+  }
+
+  /** STUB de consulta de estado: simula un pedido "en preparación". */
+  consultarEstadoPedido(_npedido: string): Observable<EstadoConsulta | null> {
+    return of<EstadoConsulta>({ estado: 'preparacion', aviso: false }).pipe(
+      delay(200),
+    );
   }
 }

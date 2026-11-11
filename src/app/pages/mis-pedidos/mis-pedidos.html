@@ -12,6 +12,22 @@
           <span class="pedido__hora">{{ horaDe(p.pedido.creadoEn) }}</span>
         </div>
 
+        @if (estadoDe(p); as ev) {
+          @if (ev.estado; as e) {
+            <div class="pedido__estado">
+              <span class="estado estado--{{ e.estado }}">{{ estadoTexto(e.estado) }}</span>
+              @if (e.aviso) {
+                <span class="estado__aviso" [title]="idiomas.txt().avisoPedido" aria-hidden="true">🔔</span>
+                <span class="visually-hidden">{{ idiomas.txt().avisoPedido }}</span>
+              }
+            </div>
+          } @else if (ev.cargando) {
+            <div class="pedido__estado">
+              <span class="estado estado--cargando">{{ idiomas.txt().actualizandoEstado }}</span>
+            </div>
+          }
+        }
+
         @if (p.pedido.localNombre || p.pedido.cartaNombre) {
           <p class="pedido__local">
             {{ p.pedido.localNombre }}

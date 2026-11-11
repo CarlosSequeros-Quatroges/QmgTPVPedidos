@@ -14,6 +14,7 @@ import {
   RespuestaAlergenos,
   RespuestaApi,
   RespuestaCarta,
+  RespuestaConsultaPedido,
   RespuestaGrabaPedido,
   RespuestaLocales,
   RespuestaCredito,
@@ -21,7 +22,12 @@ import {
   RespuestaRegistroCliente,
 } from '../models/respuesta.models';
 import { ValidacionCargo, ValidacionCliente } from '../models/cliente.models';
-import { Pedido, PedidoConfirmado } from '../models/pedido.models';
+import {
+  EstadoConsulta,
+  Pedido,
+  PedidoConfirmado,
+  aEstadoPedido,
+} from '../models/pedido.models';
 
 /** Lanza un error si la respuesta no viene con errnum 0. */
 function comprobar<T extends RespuestaApi>(r: T): T {
@@ -165,6 +171,27 @@ export class HttpPedidosApi extends PedidosApi {
             nlineas: c.nlineas,
           };
         }),
+      );
+  }
+
+  consultarEstadoPedido(npedido: string): Observable<EstadoConsulta | null> {
+    return this.http
+      .get<RespuestaConsultaPedido>(`${apiBase()}/consultaPedido`, {
+        params: { npedido },
+      })
+      .pipe(
+        // errnum ≠ 0 → el pedido no es del día o no se pudo consultar: sin estado.
+        map((r): EstadoConsulta | null =>
+          r.errnum !== 0
+            ? null
+            : {
+                estado: aEstadoPedido(r.estado),
+                aviso: r.aviso === 'S',
+                nproforma: r.nproforma,
+                nfactura: r.nfactura,
+              },
+        ),
+        catchError(() => of(null)),
       );
   }
 }

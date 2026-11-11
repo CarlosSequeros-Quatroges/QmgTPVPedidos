@@ -67,6 +67,18 @@ export interface RespuestaCredito extends RespuestaApi {
   credito?: string;
 }
 
+/** Respuesta de `consultaPedido`: estado del pedido (solo del día). */
+export interface RespuestaConsultaPedido extends RespuestaApi {
+  /** Estado como texto "0".."3" (ver `aEstadoPedido`). */
+  estado?: string;
+  /** "S" si hay un aviso del local para el cliente; "N" en caso contrario. */
+  aviso?: string;
+  /** Nº de proforma emitida (desde el estado "listo"). */
+  nproforma?: number;
+  /** Nº de factura emitida (estado "finalizado"). */
+  nfactura?: number;
+}
+
 /** Respuesta de `grabaLineas` (crear pedido). */
 export interface RespuestaGrabaPedido extends RespuestaApi {
   /** Nº de mesa asignado al pedido web (≥ 1000). */

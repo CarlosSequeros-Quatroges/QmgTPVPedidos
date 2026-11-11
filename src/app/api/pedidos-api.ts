@@ -9,7 +9,7 @@ import {
 import { Carta, Local } from '../models/local.models';
 import { Zona } from '../models/zona.models';
 import { ValidacionCargo, ValidacionCliente } from '../models/cliente.models';
-import { Pedido, PedidoConfirmado } from '../models/pedido.models';
+import { EstadoConsulta, Pedido, PedidoConfirmado } from '../models/pedido.models';
 
 /** Carta de un local: familias, productos y subfamilias (extras). */
 export interface CartaLocal {
@@ -77,4 +77,13 @@ export abstract class PedidosApi {
 
   /** Envía el pedido y devuelve la confirmación. */
   abstract crearPedido(pedido: Pedido): Observable<PedidoConfirmado>;
+
+  /**
+   * Consulta el estado de un pedido por su nº (`mesa`). El backend solo responde
+   * para pedidos del día; para fechas anteriores (o si no se puede determinar)
+   * devuelve `null`.
+   */
+  abstract consultarEstadoPedido(
+    npedido: string,
+  ): Observable<EstadoConsulta | null>;
 }

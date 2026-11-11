@@ -100,6 +100,14 @@ interface TextosUI {
   sinPedidos: string;
   pagaras: string;
   graciasPedido: string;
+  // Estado del pedido (consulta del día)
+  estadoPedido: string;
+  estPendiente: string;
+  estPreparacion: string;
+  estListo: string;
+  estFinalizado: string;
+  actualizandoEstado: string;
+  avisoPedido: string;
   // Registro de cliente
   codigoTitulo: string;
   codigoTexto: string;
@@ -204,6 +212,13 @@ const UI: Record<Idioma, TextosUI> = {
     sinPedidos: 'Aún no has hecho ningún pedido desde este dispositivo.',
     pagaras: 'Pagarás con',
     graciasPedido: 'Gracias, tu pedido está en camino.',
+    estadoPedido: 'Estado',
+    estPendiente: 'Pendiente',
+    estPreparacion: 'En preparación',
+    estListo: 'Listo para entregar',
+    estFinalizado: 'Entregado',
+    actualizandoEstado: 'Actualizando…',
+    avisoPedido: 'El local tiene un aviso para ti',
     codigoTitulo: 'Registro de cliente',
     codigoTexto:
       'Introduce tu número de habitación y el documento con el que hiciste el check-in para poder cargar pedidos a tu habitación.',
@@ -297,6 +312,13 @@ const UI: Record<Idioma, TextosUI> = {
     sinPedidos: 'You have not placed any order from this device yet.',
     pagaras: 'You will pay with',
     graciasPedido: 'Thank you, your order is on its way.',
+    estadoPedido: 'Status',
+    estPendiente: 'Pending',
+    estPreparacion: 'Being prepared',
+    estListo: 'Ready for delivery',
+    estFinalizado: 'Delivered',
+    actualizandoEstado: 'Updating…',
+    avisoPedido: 'The venue has a notice for you',
     codigoTitulo: 'Guest registration',
     codigoTexto:
       'Enter your room number and the document you checked in with to charge orders to your room.',
@@ -392,6 +414,13 @@ const UI: Record<Idioma, TextosUI> = {
     sinPedidos: "Vous n'avez encore passé aucune commande depuis cet appareil.",
     pagaras: 'Vous paierez par',
     graciasPedido: 'Merci, votre commande arrive.',
+    estadoPedido: 'Statut',
+    estPendiente: 'En attente',
+    estPreparacion: 'En préparation',
+    estListo: 'Prêt à servir',
+    estFinalizado: 'Livré',
+    actualizandoEstado: 'Mise à jour…',
+    avisoPedido: "L'établissement a un message pour vous",
     codigoTitulo: 'Enregistrement client',
     codigoTexto:
       'Saisissez votre numéro de chambre et le document utilisé lors du check-in pour imputer vos commandes à la chambre.',
@@ -487,6 +516,13 @@ const UI: Record<Idioma, TextosUI> = {
     sinPedidos: 'Sie haben von diesem Gerät noch keine Bestellung aufgegeben.',
     pagaras: 'Sie zahlen mit',
     graciasPedido: 'Danke, Ihre Bestellung ist unterwegs.',
+    estadoPedido: 'Status',
+    estPendiente: 'Ausstehend',
+    estPreparacion: 'In Zubereitung',
+    estListo: 'Zur Ausgabe bereit',
+    estFinalizado: 'Geliefert',
+    actualizandoEstado: 'Wird aktualisiert…',
+    avisoPedido: 'Das Lokal hat eine Mitteilung für Sie',
     codigoTitulo: 'Gästeanmeldung',
     codigoTexto:
       'Geben Sie Ihre Zimmernummer und das beim Check-in verwendete Dokument ein, um Bestellungen aufs Zimmer zu buchen.',
