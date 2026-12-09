@@ -225,6 +225,22 @@ export class CartaService {
       .filter((f): f is Familia => f !== undefined);
   }
 
+  /** Grupo por código, dentro del menú cargado. */
+  grupo(codgrupo: number): Grupo | undefined {
+    return this._grupos().find((g) => g.codgrupo === codgrupo);
+  }
+
+  /**
+   * Grupo de la carta activa al que pertenece una familia. Lo usa el "volver"
+   * de la lista de platos para regresar al grupo del que se vino.
+   */
+  grupoDeFamilia(codfamilia: number): Grupo | undefined {
+    const delCarta = this.cartaActiva()?.grupos?.find((g) =>
+      g.codfamilias.includes(codfamilia),
+    );
+    return delCarta ? this.grupo(delCarta.codgrupo) : undefined;
+  }
+
   familia(codfamilia: number): Familia | undefined {
     return this.familiasPorCod().get(codfamilia);
   }

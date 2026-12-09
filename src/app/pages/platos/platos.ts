@@ -31,4 +31,9 @@ export class Platos {
   protected readonly productos = computed(() =>
     this.carta.productosDeFamilia(this.codfamilia()),
   );
+
+  /** Grupo del que se vino, para volver a sus familias. */
+  protected readonly grupoVolver = computed(() =>
+    this.carta.grupoDeFamilia(this.codfamilia()),
+  );
 }

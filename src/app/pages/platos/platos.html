@@ -4,7 +4,13 @@
   <p class="estado">{{ idiomas.txt().familiaNoEncontrada }}</p>
   <a class="volver" [routerLink]="empresa.ruta('carta')">← {{ idiomas.txt().volverCarta }}</a>
 } @else {
-  <a class="volver" [routerLink]="empresa.ruta('carta')">← {{ idiomas.txt().volverCarta }}</a>
+  @if (grupoVolver(); as g) {
+    <a class="volver" [routerLink]="empresa.ruta('grupo', g.codgrupo)">
+      ← {{ g.nombres | slot: idiomas.slot() }}
+    </a>
+  } @else {
+    <a class="volver" [routerLink]="empresa.ruta('carta')">← {{ idiomas.txt().volverCarta }}</a>
+  }
   <h1 class="titulo">{{ familia()!.nombres | slot: idiomas.slot() }}</h1>
 
   <ul class="platos">

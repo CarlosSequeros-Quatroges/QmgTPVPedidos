@@ -29,6 +29,14 @@ export const routes: Routes = [
         title: 'Carta',
         canActivate: [localSeleccionadoGuard],
         loadComponent: () =>
+          import('./pages/grupos/grupos').then((m) => m.Grupos),
+      },
+      {
+        // Familias del grupo (carta → grupos → familias).
+        path: 'grupo/:id',
+        title: 'Grupo',
+        canActivate: [localSeleccionadoGuard],
+        loadComponent: () =>
           import('./pages/familias/familias').then((m) => m.Familias),
       },
       {
