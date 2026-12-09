@@ -37,7 +37,10 @@ export const appConfig: ApplicationConfig = {
     { provide: PedidosApi, useExisting: HttpPedidosApi },
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000',
+      // Al abrir la página se comprueba enseguida si hay build nuevo; con
+      // 'registerWhenStable' el registro -y su comprobación- se retrasaba
+      // hasta 30 s, porque la app nunca queda estable (sondea conexión).
+      registrationStrategy: 'registerImmediately',
     }),
   ],
 };
