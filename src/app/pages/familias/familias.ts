@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { CartaService } from '../../services/carta.service';
@@ -41,6 +41,11 @@ export class Familias {
   );
 
   protected readonly placeholderFamilia = IMAGEN_FAMILIA_GENERICA;
+
+  constructor() {
+    // Para volver aquí desde la cesta con "seguir mirando la carta".
+    effect(() => this.carta.recordarGrupo(this.codgrupo()));
+  }
 
   /**
    * Vuelve a la selección de local/carta, limpiando la actual para reelegir.

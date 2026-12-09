@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { CestaService } from '../../services/cesta.service';
@@ -26,6 +26,17 @@ export class Cesta {
   protected readonly horario = inject(HorarioService);
   protected readonly empresa = inject(EmpresaService);
   private readonly router = inject(Router);
+
+  /**
+   * "Seguir mirando la carta" devuelve al grupo en el que se estaba (quien pide
+   * bebidas seguirá en bebidas); si no se sabe, a la carta.
+   */
+  protected readonly rutaSeguirMirando = computed(() => {
+    const grupo = this.carta.grupoParaVolver();
+    return grupo === null
+      ? this.empresa.ruta('carta')
+      : this.empresa.ruta('grupo', grupo);
+  });
 
   /** Extras disponibles del producto de una línea (para poder modificarlos). */
   extrasDisponibles(linea: LineaCesta): ProductoResuelto[] {

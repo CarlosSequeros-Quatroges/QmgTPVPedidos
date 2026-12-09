@@ -232,6 +232,37 @@ export class CartaService {
       .filter((f): f is Familia => f !== undefined);
   }
 
+  /**
+   * Grupo por el que se estaba navegando, para volver ahí tras pasar por la
+   * cesta: quien está pidiendo bebidas lo normal es que siga en bebidas. Se
+   * guarda en sessionStorage para que sobreviva a una recarga, por pestaña,
+   * igual que el resto de la selección.
+   */
+  private readonly _ultimoGrupo = signal<number | null>(leerUltimoGrupo());
+  readonly ultimoGrupo = this._ultimoGrupo.asReadonly();
+
+  /** Anota el grupo visitado (lo llaman las pantallas de familias y platos). */
+  recordarGrupo(codgrupo: number | null | undefined): void {
+    if (codgrupo === null || codgrupo === undefined || !Number.isFinite(codgrupo)) return;
+    if (this._ultimoGrupo() === codgrupo) return;
+    this._ultimoGrupo.set(codgrupo);
+    try {
+      sessionStorage.setItem(CLAVE_ULTIMO_GRUPO, String(codgrupo));
+    } catch {
+      /* sessionStorage puede no estar disponible */
+    }
+  }
+
+  /**
+   * Grupo al que volver desde la cesta, solo si sigue estando en la carta
+   * activa (puede haberse cambiado de carta, o dejar de tener productos).
+   */
+  readonly grupoParaVolver = computed<number | null>(() => {
+    const cod = this.ultimoGrupo();
+    if (cod === null) return null;
+    return this.gruposCarta().some((g) => g.codgrupo === cod) ? cod : null;
+  });
+
   /** Grupo por código, dentro del menú cargado. */
   grupo(codgrupo: number): Grupo | undefined {
     return this._grupos().find((g) => g.codgrupo === codgrupo);
@@ -293,5 +324,18 @@ export class CartaService {
         .map((c) => alergenos.get(c))
         .filter((a): a is AlergenoResuelto => a !== undefined),
     };
+  }
+}
+
+/** Clave en sessionStorage del último grupo visitado. */
+const CLAVE_ULTIMO_GRUPO = 'pedidos.ultimoGrupo';
+
+function leerUltimoGrupo(): number | null {
+  try {
+    const guardado = sessionStorage.getItem(CLAVE_ULTIMO_GRUPO);
+    const cod = guardado === null ? NaN : Number(guardado);
+    return Number.isFinite(cod) ? cod : null;
+  } catch {
+    return null; // sessionStorage puede no estar disponible
   }
 }

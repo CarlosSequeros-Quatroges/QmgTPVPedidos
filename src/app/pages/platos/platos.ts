@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CartaService } from '../../services/carta.service';
@@ -36,4 +36,9 @@ export class Platos {
   protected readonly grupoVolver = computed(() =>
     this.carta.grupoDeFamilia(this.codfamilia()),
   );
+
+  constructor() {
+    // Para volver a este grupo desde la cesta con "seguir mirando la carta".
+    effect(() => this.carta.recordarGrupo(this.grupoVolver()?.codgrupo));
+  }
 }
