@@ -27,7 +27,7 @@ export class MockPedidosApi extends PedidosApi {
   }
 
   getCarta(): Observable<CartaLocal> {
-    return of<CartaLocal>({ familias: [], productos: [], subfamilias: [] }).pipe(
+    return of<CartaLocal>({ grupos: [], familias: [], productos: [], subfamilias: [] }).pipe(
       delay(100),
     );
   }

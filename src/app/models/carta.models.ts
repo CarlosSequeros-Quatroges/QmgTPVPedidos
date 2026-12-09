@@ -21,6 +21,27 @@ export type Idioma = (typeof IDIOMAS_SOPORTADOS)[number];
 /** Texto traducido a los idiomas soportados (interfaz y alérgenos). */
 export type TextoLocalizado = Record<Idioma, string>;
 
+/**
+ * Grupo tal cual llega de `getCarta`. Las familias de una carta se reparten en
+ * grupos: carta → grupos → familias.
+ */
+export interface GrupoApi {
+  codgrupo: number;
+  nombre1: string;
+  nombre2: string;
+  nombre3: string;
+  nombre4: string;
+}
+
+/** Grupo normalizado: nombre por slot de idioma e imagen. */
+export interface Grupo {
+  codgrupo: number;
+  /** Nombre en los 4 slots de idioma (índice 0 = slot 1). */
+  nombres: string[];
+  /** Ruta de la imagen (`img/grupos/grupo-{codgrupo}.webp`). */
+  imagen: string;
+}
+
 /** Familia tal cual llega de la API. */
 export interface FamiliaApi {
   codfamilia: number;
@@ -141,6 +162,11 @@ export function imagenProducto(tmenu: string | number, codigo: string): string {
 }
 export const IMAGEN_PRODUCTO_GENERICA = 'img/platos/plato-0-0.svg';
 
+export function imagenGrupo(codgrupo: number): string {
+  return `img/grupos/grupo-${codgrupo}.webp`;
+}
+export const IMAGEN_GRUPO_GENERICA = 'img/grupos/grupo-0.svg';
+
 export function imagenFamilia(codfamilia: number): string {
   return `img/familias/familia-${codfamilia}.webp`;
 }
@@ -187,6 +213,14 @@ export function normalizarSubfamilia(s: SubfamiliaApi): Subfamilia {
     codsub: String(s.codsub),
     descripcion: s.descripcion ?? '',
     extras: aCodigosExtra(s.extras),
+  };
+}
+
+export function normalizarGrupo(g: GrupoApi): Grupo {
+  return {
+    codgrupo: Number(g.codgrupo),
+    nombres: [g.nombre1, g.nombre2, g.nombre3, g.nombre4].map((s) => s ?? ''),
+    imagen: imagenGrupo(Number(g.codgrupo)),
   };
 }
 

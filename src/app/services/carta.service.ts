@@ -6,10 +6,12 @@ import {
   Alergeno,
   AlergenoResuelto,
   Familia,
+  Grupo,
   Producto,
   ProductoResuelto,
   Subfamilia,
   normalizarFamilia,
+  normalizarGrupo,
   normalizarProducto,
   normalizarSubfamilia,
 } from '../models/carta.models';
@@ -31,6 +33,7 @@ export class CartaService {
   private readonly alergenosSvc = inject(AlergenosService);
   private readonly local = inject(LocalService);
 
+  private readonly _grupos = signal<Grupo[]>([]);
   private readonly _familias = signal<Familia[]>([]);
   private readonly _productos = signal<Producto[]>([]);
   private readonly _subfamilias = signal<Subfamilia[]>([]);
@@ -170,6 +173,7 @@ export class CartaService {
       tabla: this.alergenosSvc.asegurarTabla(),
     }).pipe(
       tap(({ carta, alergenos }) => {
+        this._grupos.set((carta.grupos ?? []).map(normalizarGrupo));
         this._familias.set(carta.familias.map(normalizarFamilia));
         this._productos.set(carta.productos.map(normalizarProducto));
         this._subfamilias.set(
@@ -186,6 +190,39 @@ export class CartaService {
         return throwError(() => err);
       }),
     );
+  }
+
+  /**
+   * Grupos de la carta activa, en el orden que declara la carta y solo los que
+   * tienen alguna familia con productos visibles.
+   *
+   * Si no hay carta elegida, se devuelven todos los grupos del menú.
+   */
+  readonly gruposCarta = computed<Grupo[]>(() => {
+    const porCod = new Map(this._grupos().map((g) => [g.codgrupo, g]));
+    const carta = this.cartaActiva();
+    const grupos = carta
+      ? (carta.grupos ?? [])
+          .map((g) => porCod.get(g.codgrupo))
+          .filter((g): g is Grupo => g !== undefined)
+      : this._grupos();
+    return grupos.filter((g) => this.familiasDeGrupo(g.codgrupo).length > 0);
+  });
+
+  /**
+   * Familias de un grupo que tienen productos visibles, respetando el orden en
+   * que las declara la carta activa (si hay una).
+   */
+  familiasDeGrupo(codgrupo: number): Familia[] {
+    const carta = this.cartaActiva();
+    const delGrupo = carta?.grupos?.find((g) => g.codgrupo === codgrupo);
+    if (!delGrupo) return [];
+    const porCod = this.familiasPorCod();
+    const visibles = new Set(this.familias().map((f) => f.codfamilia));
+    return delGrupo.codfamilias
+      .filter((c) => visibles.has(c))
+      .map((c) => porCod.get(c))
+      .filter((f): f is Familia => f !== undefined);
   }
 
   familia(codfamilia: number): Familia | undefined {

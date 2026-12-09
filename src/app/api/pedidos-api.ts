@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import {
   Alergeno,
   FamiliaApi,
+  GrupoApi,
   ProductoApi,
   SubfamiliaApi,
 } from '../models/carta.models';
@@ -13,6 +14,8 @@ import { EstadoConsulta, Pedido, PedidoConfirmado } from '../models/pedido.model
 
 /** Carta de un local: familias, productos y subfamilias (extras). */
 export interface CartaLocal {
+  /** Grupos en los que se reparten las familias (carta → grupos → familias). */
+  grupos: GrupoApi[];
   familias: FamiliaApi[];
   productos: ProductoApi[];
   /** Subfamilias que definen los extras admitidos por cada producto (codsub). */

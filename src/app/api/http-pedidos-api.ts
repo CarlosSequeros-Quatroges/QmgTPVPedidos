@@ -72,6 +72,7 @@ export class HttpPedidosApi extends PedidosApi {
         map((r) => {
           const c = comprobar(r);
           return {
+            grupos: c.grupos ?? [],
             familias: c.familias ?? [],
             productos: c.productos ?? [],
             subfamilias: c.subfamilias ?? [],

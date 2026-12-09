@@ -3,6 +3,7 @@ import { ZonaApi } from './zona.models';
 import {
   Alergeno,
   FamiliaApi,
+  GrupoApi,
   ProductoApi,
   SubfamiliaApi,
 } from './carta.models';
@@ -36,6 +37,8 @@ export interface RespuestaAlergenos extends RespuestaApi {
 
 /** Respuesta de `getCarta`. */
 export interface RespuestaCarta extends RespuestaApi {
+  /** Grupos en los que se reparten las familias. */
+  grupos?: GrupoApi[];
   familias: FamiliaApi[];
   productos: ProductoApi[];
   subfamilias: SubfamiliaApi[];

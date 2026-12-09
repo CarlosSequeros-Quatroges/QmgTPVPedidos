@@ -31,10 +31,20 @@ export interface HorarioPedidos {
  * nivel raíz (compartido por todos los locales); cada local usa las que
  * referencian sus franjas por `codcarta`.
  */
+/** Grupo de una carta tal cual llega en `getLocales`. */
+export interface GrupoCartaApi {
+  codgrupo: number;
+  /** Familias del grupo, multivalor entre pipes: "|22|24|". */
+  familias: string;
+}
+
 export interface CartaApi {
   codcarta: string;
-  /** Familias que incluye la carta, multivalor entre pipes: "|1|3|". */
-  familias: string;
+  /**
+   * Grupos en los que se reparten las familias de la carta, en orden.
+   * Opcional: los backends anteriores enviaban `familias` directamente.
+   */
+  grupos?: GrupoCartaApi[];
   /** Descripción en los 4 slots de idioma. */
   nombre1: string;
   nombre2: string;
@@ -43,11 +53,24 @@ export interface CartaApi {
 }
 
 /** Carta normalizada: nombre por slot, familias e imagen. */
+/** Grupo de una carta ya normalizado. */
+export interface GrupoCarta {
+  codgrupo: number;
+  /** Familias (`codfamilia`) del grupo, en orden. */
+  codfamilias: number[];
+}
+
 export interface Carta {
   codcarta: string;
   /** Nombre en los 4 slots de idioma (índice 0 = slot 1). */
   nombres: string[];
-  /** Familias (`codfamilia`) que incluye la carta, en orden. */
+  /** Grupos de la carta, en orden; cada uno con sus familias. */
+  grupos: GrupoCarta[];
+  /**
+   * Todas las familias de la carta, en orden de grupo y sin repetir.
+   * Derivado de `grupos`: evita recorrerlos cuando solo interesa saber si la
+   * carta tiene algo que mostrar o listar sus familias en plano.
+   */
   codfamilias: number[];
   /** Ruta de la imagen (`img/cartas/carta-{codcarta}.webp`). */
   imagen: string;
@@ -76,10 +99,16 @@ export const IMAGEN_CARTA_GENERICA = 'img/cartas/carta-0.svg';
 
 /** Normaliza una carta de la API (nombres a slots, familias e imagen). */
 export function normalizarCarta(c: CartaApi): Carta {
+  const grupos = (c.grupos ?? []).map((g) => ({
+    codgrupo: Number(g.codgrupo),
+    codfamilias: aCodigosFamilia(g.familias),
+  }));
   return {
     codcarta: String(c.codcarta),
     nombres: [c.nombre1, c.nombre2, c.nombre3, c.nombre4].map((s) => s ?? ''),
-    codfamilias: aCodigosFamilia(c.familias),
+    grupos,
+    // Una familia podría estar en más de un grupo: se deja sin repetir.
+    codfamilias: [...new Set(grupos.flatMap((g) => g.codfamilias))],
     imagen: imagenCarta(String(c.codcarta)),
   };
 }
