@@ -210,6 +210,13 @@ export class CartaService {
   });
 
   /**
+   * ¿Hay realmente grupos entre los que elegir? `false` cuando la carta tiene
+   * un solo grupo: entonces se entra directo a sus familias y se omite esa
+   * pantalla, igual que se entra directo cuando el local ofrece una sola carta.
+   */
+  readonly hayEleccionGrupo = computed(() => this.gruposCarta().length > 1);
+
+  /**
    * Familias de un grupo que tienen productos visibles, respetando el orden en
    * que las declara la carta activa (si hay una).
    */

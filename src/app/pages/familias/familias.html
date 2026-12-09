@@ -4,7 +4,11 @@
   <p class="estado">{{ idiomas.txt().familiaNoEncontrada }}</p>
   <a class="volver" [routerLink]="empresa.ruta('carta')">← {{ idiomas.txt().volverCarta }}</a>
 } @else {
-  <a class="volver" [routerLink]="empresa.ruta('carta')">← {{ idiomas.txt().volverCarta }}</a>
+  @if (carta.hayEleccionGrupo()) {
+    <a class="volver" [routerLink]="empresa.ruta('carta')">← {{ idiomas.txt().volverCarta }}</a>
+  } @else if (local.hayEleccion()) {
+    <button type="button" class="volver" (click)="verTodasLasCartas()">← {{ idiomas.txt().verCartas }}</button>
+  }
 
   <app-aviso-horario />
 

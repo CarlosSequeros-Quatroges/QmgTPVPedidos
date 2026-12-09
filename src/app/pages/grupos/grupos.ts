@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { CartaService } from '../../services/carta.service';
@@ -30,6 +30,20 @@ export class Grupos {
   private readonly router = inject(Router);
 
   protected readonly placeholderGrupo = IMAGEN_GRUPO_GENERICA;
+
+  constructor() {
+    // Con un solo grupo no hay nada que elegir: se entra directo a sus
+    // familias. `replaceUrl` evita que el botón atrás del navegador rebote
+    // aquí y vuelva a redirigir.
+    effect(() => {
+      const grupos = this.carta.gruposCarta();
+      if (grupos.length === 1) {
+        this.router.navigate(this.empresa.ruta('grupo', grupos[0].codgrupo), {
+          replaceUrl: true,
+        });
+      }
+    });
+  }
 
   /** Platos visibles del grupo, sumando los de todas sus familias. */
   platosDe(grupo: Grupo): number {

@@ -1,7 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { CartaService } from '../../services/carta.service';
+import { LocalService } from '../../services/local.service';
+import { CestaService } from '../../services/cesta.service';
 import { IdiomaService } from '../../services/idioma.service';
 import { EmpresaService } from '../../services/empresa.service';
 import { AvisoHorario } from '../../components/aviso-horario/aviso-horario';
@@ -23,6 +25,9 @@ export class Familias {
   protected readonly carta = inject(CartaService);
   protected readonly idiomas = inject(IdiomaService);
   protected readonly empresa = inject(EmpresaService);
+  protected readonly local = inject(LocalService);
+  private readonly cesta = inject(CestaService);
+  private readonly router = inject(Router);
 
   /** `codgrupo` recibido desde la ruta (`/grupo/:id`). */
   readonly id = input.required<string>();
@@ -36,4 +41,16 @@ export class Familias {
   );
 
   protected readonly placeholderFamilia = IMAGEN_FAMILIA_GENERICA;
+
+  /**
+   * Vuelve a la selección de local/carta, limpiando la actual para reelegir.
+   * Es el "volver" cuando la carta tiene un solo grupo: la pantalla de grupos
+   * se omite, así que no hay nivel intermedio al que regresar. Si hay
+   * productos en la cesta, pide confirmación (y la vacía al aceptar).
+   */
+  async verTodasLasCartas(): Promise<void> {
+    if (!(await this.cesta.confirmarPerder())) return;
+    this.local.limpiar();
+    this.router.navigate(this.empresa.ruta());
+  }
 }
