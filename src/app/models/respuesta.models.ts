@@ -1,4 +1,4 @@
-import { CartaApi, Local } from './local.models';
+import { CartaApi, LocalApi } from './local.models';
 import { ZonaApi } from './zona.models';
 import {
   Alergeno,
@@ -23,7 +23,7 @@ export interface RespuestaApi {
 export interface RespuestaLocales extends RespuestaApi {
   /** Nombre del establecimiento (puede no venir en backends antiguos). */
   hotel?: string;
-  locales: Local[];
+  locales: LocalApi[];
   /** Idiomas de trabajo de la empresa, en orden (códigos ISO 639-1). */
   idiomas: string[];
   /** Catálogo de cartas de la empresa (crudo). */

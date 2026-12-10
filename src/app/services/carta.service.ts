@@ -14,6 +14,7 @@ import {
   normalizarGrupo,
   normalizarProducto,
   normalizarSubfamilia,
+  precioEnCarta,
 } from '../models/carta.models';
 import { Carta } from '../models/local.models';
 import { AlergenosService } from './alergenos.service';
@@ -107,13 +108,23 @@ export class CartaService {
     () => new Map(this._subfamilias().map((s) => [s.codsub, s])),
   );
 
+  /**
+   * ¿Se cobra a precio de pensión? Lo dice la carta elegida; sin carta elegida,
+   * precios normales. De esto depende el precio de todos los productos
+   * resueltos, así que cambia con la carta.
+   */
+  readonly precioDePension = computed(
+    () => this.cartaActiva()?.precioPension ?? false,
+  );
+
   /** Todos los productos resueltos por código (incluye los que son solo extra). */
   private readonly productosPorCodigo = computed(() => {
     const familias = this.familiasPorCod();
     const alergenos = this.alergenosPorCodigo();
+    const pension = this.precioDePension();
     const mapa = new Map<string, ProductoResuelto>();
     for (const p of this._productos()) {
-      mapa.set(p.codigo, this.resolver(p, familias, alergenos));
+      mapa.set(p.codigo, this.resolver(p, familias, alergenos, pension));
     }
     return mapa;
   });
@@ -128,9 +139,10 @@ export class CartaService {
   readonly productos = computed<ProductoResuelto[]>(() => {
     const familias = this.familiasPorCod();
     const alergenos = this.alergenosPorCodigo();
+    const pension = this.precioDePension();
     return this._productos()
       .filter((p) => p.visible && p.codfamilias.length > 0)
-      .map((p) => this.resolver(p, familias, alergenos));
+      .map((p) => this.resolver(p, familias, alergenos, pension));
   });
 
   /**
@@ -309,14 +321,26 @@ export class CartaService {
       .filter((p): p is ProductoResuelto => p !== undefined);
   }
 
+  /**
+   * Deja el producto listo para la pantalla: familias y alérgenos resueltos, y
+   * el precio ya decidido según la carta (normal o de pensión), de modo que
+   * nadie aguas abajo -cesta y comanda incluidas- tenga que volver a elegirlo.
+   */
   private resolver(
     producto: Producto,
     familias: Map<number, Familia>,
     alergenos: Map<number, AlergenoResuelto>,
+    cartaDePension: boolean,
   ): ProductoResuelto {
-    const { alergenos: codigos, ...resto } = producto;
+    const {
+      alergenos: codigos,
+      precioPension: _precioPension,
+      pensiones: _pensiones,
+      ...resto
+    } = producto;
     return {
       ...resto,
+      precio: precioEnCarta(producto, cartaDePension),
       familias: producto.codfamilias
         .map((c) => familias.get(c))
         .filter((f): f is Familia => f !== undefined),

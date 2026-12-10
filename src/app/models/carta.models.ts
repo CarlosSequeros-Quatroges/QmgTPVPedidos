@@ -69,9 +69,19 @@ export interface ProductoApi {
   codfam: string;
   /** Precio como texto, p. ej. "4.00". */
   euros: string;
+  /**
+   * Precio en régimen de pensión, como texto. Lo usan solo las cartas con
+   * `precio_pension = "S"`. Opcional: los backends anteriores no lo envían.
+   */
+  euros_pension?: string;
   /** Códigos de alérgeno entre pipes, p. ej. "|1|3|7|". */
   alergenos: string;
   orden: number;
+  /**
+   * Regímenes de pensión en los que entra el producto. Vacío = no entra en
+   * pensión, y entonces se cobra al precio normal aunque la carta sea de
+   * pensión. Ver {@link precioEnCarta}.
+   */
   pensiones: string;
   /** Subfamilia (determinará qué extras admite el producto). */
   codsub: string;
@@ -102,7 +112,16 @@ export interface Producto {
   nombres: string[];
   /** Descripción en los 4 slots de idioma. */
   descripciones: string[];
+  /** Precio normal (`euros`). */
   precio: number;
+  /** Precio en pensión (`euros_pension`); 0 si el backend no lo envía. */
+  precioPension: number;
+  /**
+   * Regímenes de pensión del producto, ya recortado. Vacío = no entra en
+   * pensión. Decide, junto al `precioPension` de la carta, cuál de los dos
+   * precios se muestra: ver {@link precioEnCarta}.
+   */
+  pensiones: string;
   /** Códigos de alérgeno. */
   alergenos: number[];
   orden: number;
@@ -148,8 +167,14 @@ export interface AlergenoResuelto {
   icono: string;
 }
 
-/** Producto con sus familias y sus alérgenos ya resueltos. */
-export interface ProductoResuelto extends Omit<Producto, 'alergenos'> {
+/**
+ * Producto con sus familias y sus alérgenos ya resueltos, y con **el precio ya
+ * decidido** para la carta en la que se está viendo (ver {@link precioEnCarta}):
+ * su `precio` es el que hay que mostrar y cobrar. Por eso no arrastra
+ * `precioPension` ni `pensiones`, para que nadie vuelva a decidir por su cuenta.
+ */
+export interface ProductoResuelto
+  extends Omit<Producto, 'alergenos' | 'precioPension' | 'pensiones'> {
   /** Familias a las que pertenece (resueltas). Puede ser más de una. */
   familias: Familia[];
   alergenos: AlergenoResuelto[];
@@ -178,6 +203,17 @@ export const IMAGEN_FAMILIA_GENERICA = 'img/familias/familia-0.svg';
 export function aPrecio(euros: string): number {
   const n = Number.parseFloat((euros ?? '').replace(',', '.'));
   return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Precio a mostrar (y a cobrar) de un producto, según la carta en la que se ve.
+ *
+ * Manda la carta: con `precio_pension = "N"` siempre el precio normal. Con
+ * `"S"` se cobra el precio de pensión, pero solo a los productos que entran en
+ * pensión (`pensiones` con algo); los que no entran siguen al precio normal.
+ */
+export function precioEnCarta(p: Producto, cartaDePension: boolean): number {
+  return cartaDePension && p.pensiones !== '' ? p.precioPension : p.precio;
 }
 
 /** Convierte "|1|3|7|" en [1, 3, 7]. */
@@ -245,6 +281,8 @@ export function normalizarProducto(p: ProductoApi): Producto {
       p.descripcion4,
     ].map((s) => s ?? ''),
     precio: aPrecio(p.euros),
+    precioPension: aPrecio(p.euros_pension ?? ''),
+    pensiones: (p.pensiones ?? '').trim(),
     alergenos: aCodigosAlergeno(p.alergenos),
     orden: p.orden ?? 0,
     codsub: p.codsub ?? '',

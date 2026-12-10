@@ -5,7 +5,7 @@ import { Observable, catchError, map, of } from 'rxjs';
 import { apiBase } from './api.config';
 import { CartaLocal, LocalesEmpresa, PedidosApi } from './pedidos-api';
 import { Alergeno } from '../models/carta.models';
-import { normalizarCarta } from '../models/local.models';
+import { normalizarCarta, normalizarLocal } from '../models/local.models';
 import { Zona, normalizarZona } from '../models/zona.models';
 import { construirComanda } from '../models/comanda.models';
 import { EmpresaService } from '../services/empresa.service';
@@ -55,7 +55,7 @@ export class HttpPedidosApi extends PedidosApi {
         const c = comprobar(r);
         return {
           hotel: c.hotel?.trim() ?? '',
-          locales: c.locales ?? [],
+          locales: (c.locales ?? []).map(normalizarLocal),
           idiomas: c.idiomas ?? [],
           cartas: (c.cartas ?? []).map(normalizarCarta),
         };
